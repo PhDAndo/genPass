@@ -1,0 +1,56 @@
+{% load static %}
+
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Générateur de mot de passe</title>
+        <style>
+            body{font-family: system-ui,Segoe UI,Roboto,Arial;margin: 32px}
+            .pw{font-family: monospace;background: #f7f7f7;padding: 8px;border-radius: 4px;margin: 6px 0}
+            button{padding: 8px 12px;border-radius: 6px}
+        </style>
+    </head>
+    <body>
+        <h1>Générateur mot de passe</h1>
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+            <button type="submit">Générer</button>
+        </form>
+
+        {% if generated %}
+            <h2>Résultat</h2>
+            <div id="results">
+                {% for pw in generated %}
+                    <div class="pw"><span class="pw-text">{{ pw }}</span>
+                        <button class="copy-btn" data-pw="{{ pw }}">Copier</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <footer class="footer mt-auto py-3 bg-body-tertiary">
+            <div class="container">
+                <span class="text-body-primary">Copyright &copy; Virtual Technology Software. All rights reserved</span>
+            </div>
+        </footer>
+
+        <script>
+            document.addEventListener('click', function(e){
+                if(e.target && e.target.classList.contains('copy-btn')){
+                    const pw = e.target.getAttribute('data-pw');
+                    navigator.clipboard.writeText(pw).then(()=> {
+                        e.target.textContent = 'Copié ✅';
+                        setTimeout(()=> e.target.textContent = 'Copier', 1500);
+                    }).catch(()=> {
+                        alert('Impossible de copier dans le presse papier (restrictions du navigateur)');
+                    });
+                }
+            });
+        </script>
+    </body>
+</html>
+
